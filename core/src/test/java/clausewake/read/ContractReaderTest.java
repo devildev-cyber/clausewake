@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -64,6 +65,23 @@ class ContractReaderTest {
       assertEquals(
           "The buyer pays within 2 weeks and gets a receipt within 30 days.",
           unit(c, "1.2").text());
+    }
+  }
+
+  @Test
+  void wideTypeAndWideLinesDoNotTurnAWrappedNumberIntoAClause() throws Exception {
+    try (var pdf = new Pdfs()) {
+      Contract c =
+          pdf.page()
+              .type(Standard14Fonts.FontName.COURIER, 9.5f, 13.8f)
+              .paragraph("1 Changes")
+              .paragraph(
+                  "1.1 The seller answers each request within", "2 days, as described above.")
+              .paragraph("2 Law")
+              .paragraph("2.1 The law of the seller applies to all of", "this agreement.")
+              .read();
+      assertEquals(List.of("1", "1.1", "2", "2.1"), labels(c));
+      assertEquals("Law", unit(c, "2").text());
     }
   }
 

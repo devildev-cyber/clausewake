@@ -14,6 +14,9 @@ final class Pdfs implements AutoCloseable {
   final PDDocument document = new PDDocument();
   private PDPageContentStream page;
   private float y;
+  private Standard14Fonts.FontName font = Standard14Fonts.FontName.HELVETICA;
+  private float size = 11;
+  private float leading = 14;
 
   Pdfs page() throws IOException {
     endPage();
@@ -24,18 +27,26 @@ final class Pdfs implements AutoCloseable {
     return this;
   }
 
+  /** Set the type of the paragraphs that follow. */
+  Pdfs type(Standard14Fonts.FontName font, float size, float leading) {
+    this.font = font;
+    this.size = size;
+    this.leading = leading;
+    return this;
+  }
+
   private void endPage() throws IOException {
     if (page != null) page.close();
     page = null;
   }
 
   Pdfs text(float x, float y, String text) throws IOException {
-    return text(x, y, 11, 0, text);
+    return text(x, y, size, 0, text);
   }
 
   Pdfs text(float x, float y, float size, double degrees, String text) throws IOException {
     page.beginText();
-    page.setFont(new PDType1Font(Standard14Fonts.FontName.HELVETICA), size);
+    page.setFont(new PDType1Font(font), size);
     page.setTextMatrix(Matrix.getRotateInstance(Math.toRadians(degrees), x, y));
     page.showText(text);
     page.endText();
@@ -46,7 +57,7 @@ final class Pdfs implements AutoCloseable {
   Pdfs paragraph(String... lines) throws IOException {
     for (String line : lines) {
       text(60, y, line);
-      y -= 14;
+      y -= leading;
     }
     y -= 9;
     return this;

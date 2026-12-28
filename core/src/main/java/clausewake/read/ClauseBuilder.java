@@ -168,8 +168,7 @@ final class ClauseBuilder {
               : drafts.getLast().lines.getLast().words().getLast().key();
       if (!ended && REFERENCE_WORDS.contains(before)) return null;
     }
-    float space = words.get(1).boxes().getFirst().x() - words.getFirst().boxes().getFirst().right();
-    boolean hanging = space > 0.6f * line.size();
+    boolean hanging = space(words, 1) > Math.max(0.65f * line.size(), 1.4f * usualSpace(words));
     int layout = (gap ? 1 : 0) + (hanging ? 1 : 0) + (ended ? 1 : 0);
     if (follows(current, number)) return layout >= 2 ? number : null;
     if (layout == 3 && after(current, number)) {
@@ -180,6 +179,22 @@ final class ClauseBuilder {
       return number;
     }
     return null;
+  }
+
+  /** The space in front of a word. */
+  private static float space(List<Word> words, int at) {
+    return words.get(at).boxes().getFirst().x() - words.get(at - 1).boxes().getLast().right();
+  }
+
+  /**
+   * The middle one of the other spaces in the line. It is wide in some fonts and justified text.
+   */
+  private static float usualSpace(List<Word> words) {
+    if (words.size() < 3) return 0;
+    var spaces = new ArrayList<Float>();
+    for (int i = 2; i < words.size(); i++) spaces.add(space(words, i));
+    spaces.sort(null);
+    return spaces.get(spaces.size() / 2);
   }
 
   /** True when a number can come directly after another in ordinary numbering. */

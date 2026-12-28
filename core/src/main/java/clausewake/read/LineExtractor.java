@@ -150,8 +150,9 @@ final class LineExtractor extends PDFTextStripper {
     return words;
   }
 
+  /** The printed size. PDFBox also offers one, but cuts it down to a whole number. */
   private static float size(TextPosition c) {
-    float size = c.getFontSizeInPt();
+    float size = c.getTextMatrix().getScalingFactorY();
     return size > 0 ? size : 1;
   }
 
