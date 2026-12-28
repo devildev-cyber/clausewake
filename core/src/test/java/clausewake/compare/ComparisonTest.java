@@ -200,6 +200,34 @@ class ComparisonTest {
   }
 
   @Test
+  void aFindingIsNotMoreCertainThanThePairItDependsOn() {
+    String[] old = {
+      "2 Services",
+      "2.1 Before work starts, the Supplier will send a project plan with dates for each delivery.",
+      "2.2 The Client will give the Supplier access to its premises when this is needed.",
+      "2.3 If a delivery is late, the Supplier will say why and give a new date within 10 days.",
+      "2.4 All deliveries must follow the brand guidelines that the Client supplied.",
+      "2.5 Software and equipment needed for the work are provided at its own cost."
+    };
+    String[] now = {
+      "2 Services",
+      "2.1 A schedule showing every delivery date must reach the Client before any work begins.",
+      old[2],
+      old[3],
+      "2.4 Before each delivery, the Supplier will send the Client drawings for approval.",
+      "2.5" + old[4].substring(3),
+      "2.6" + old[5].substring(3)
+    };
+    Report report = compare(old, now);
+    // The old 2.1 resembles the new 2.4, but the new 2.1 stands in its place.
+    assertEquals(
+        Set.of("REWORDED 2.1 2.4", "MOVED 2.1 2.4", "ADDED - 2.1"), Set.copyOf(kinds(report)));
+    assertEquals(Certainty.PLEASE_CHECK, only(report, Kind.REWORDED).certainty());
+    assertEquals(Certainty.PLEASE_CHECK, only(report, Kind.ADDED).certainty());
+    assertEquals("2.1", only(report, Kind.ADDED).counterpart().label());
+  }
+
+  @Test
   void circlesAreFollowedOnceAndReported() {
     String[] old = {
       "1.1 \"Alpha\" means a thing used with Beta.",

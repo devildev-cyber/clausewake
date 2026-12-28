@@ -168,6 +168,9 @@ final class Matching {
    * A clause that was rewritten from scratch shares no words with its old form, but it stands in
    * the same place. A clause that was replaced by another one looks exactly like that. Only a
    * person can tell, so both stay unpaired and point to each other.
+   *
+   * <p>A partner that is itself unclear does not rule a counterpart out: "nothing like it" would
+   * then be more certain than the pair it depends on.
    */
   private void findCounterparts(int[] rows, int[] columns, double[][] alike, double[][] place) {
     var bestOfOld = new HashMap<Integer, Double>();
@@ -177,15 +180,16 @@ final class Matching {
         int i = rows[r];
         int j = columns[c];
         boolean samePlace = place[r][c] >= 0.2;
-        if (toNew[i] >= 0 || toOld[j] >= 0) continue;
+        if (toNew[i] >= 0 && toOld[j] >= 0) continue;
+        if (toNew[i] >= 0 && certain[i] || toOld[j] >= 0 && certain[toOld[j]]) continue;
         if (old.get(i).kind() != now.get(j).kind()) continue;
         if (alike[r][c] < WORTH_A_LOOK && !samePlace) continue;
         double s = alike[r][c] + place[r][c];
-        if (s > bestOfOld.getOrDefault(i, 0.0)) {
+        if (toNew[i] < 0 && s > bestOfOld.getOrDefault(i, 0.0)) {
           bestOfOld.put(i, s);
           counterpartOfOld.put(i, j);
         }
-        if (s > bestOfNew.getOrDefault(j, 0.0)) {
+        if (toOld[j] < 0 && s > bestOfNew.getOrDefault(j, 0.0)) {
           bestOfNew.put(j, s);
           counterpartOfNew.put(j, i);
         }
