@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
 import { Details } from './Details';
 import { Pages } from './Pages';
 import type { Certainty, Comparison, Effect, Kind, Place } from './types';
@@ -49,7 +49,8 @@ export function Workspace({ comparison: c, onRestart }: Props) {
     [c],
   );
 
-  useEffect(() => {
+  // Before the browser paints, so that a key works as soon as the list can be seen.
+  useLayoutEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       const step = e.key === 'j' ? 1 : e.key === 'k' ? -1 : 0;

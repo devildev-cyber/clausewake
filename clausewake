@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Run the program that scripts/build.sh made.
+source "$(dirname "${BASH_SOURCE[0]}")/scripts/env.sh"
+jar="$root/server/target/clausewake.jar"
+[[ -f "$jar" ]] || { echo "Run scripts/build.sh first." >&2; exit 2; }
+exec java -jar "$jar" "$@"

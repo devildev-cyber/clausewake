@@ -103,6 +103,9 @@ def main() -> int:
     parser.add_argument("--details", action="store_true", help="list every missed and false finding")
     parser.add_argument("--least-found", type=float, default=0, help="fail below this share of true findings")
     parser.add_argument("--most-false", type=float, default=1, help="fail above this share of false findings")
+    parser.add_argument(
+        "--most-certain-false", type=int, default=0, help='fail above this number of false findings marked "certain"'
+    )
     options = parser.parse_args()
     model.check_pool()
 
@@ -113,7 +116,7 @@ def main() -> int:
     clauses = [r["clauses"] for r in results]
     print(f"{len(results)} pairs of contracts, seeds {options.seeds}, {min(clauses)} to {max(clauses)} clauses each")
     found, missed, false = table("Both levels", results, None)
-    table("Certain", results, "certain")
+    _, _, certain_false = table("Certain", results, "certain")
     table("Please check", results, "please_check")
     split = sum(len(r["linked"]) for r in results)
     print(f"\n{split} of the missed rewordings are shown as a removed and an added clause that point to each other.")
@@ -131,10 +134,18 @@ def main() -> int:
     good = found / max(1, found + missed)
     bad = false / max(1, found + false)
     print(f"\nFound {good:.1%} of the true findings. {bad:.1%} of the reported findings are false.")
-    if noisy or good < options.least_found or bad > options.most_false:
-        print("The benchmark failed.", file=sys.stderr)
-        return 1
-    return 0
+    problems = []
+    if noisy:
+        problems.append("a contract in another layout has findings")
+    if certain_false > options.most_certain_false:
+        problems.append(f'{certain_false} false findings are marked "certain"')
+    if good < options.least_found:
+        problems.append(f"less than {options.least_found:.0%} was found")
+    if bad > options.most_false:
+        problems.append(f"more than {options.most_false:.0%} of the findings are false")
+    if problems:
+        print("The benchmark failed: " + ", ".join(problems) + ".", file=sys.stderr)
+    return 1 if problems else 0
 
 
 if __name__ == "__main__":
