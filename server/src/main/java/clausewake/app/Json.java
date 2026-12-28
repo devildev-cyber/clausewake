@@ -17,14 +17,18 @@ final class Json {
 
   private Json() {}
 
-  static byte[] bytes(Report report, String oldFile, String newFile)
-      throws JsonProcessingException {
+  static ObjectNode tree(Report report, String oldFile, String newFile) {
     ObjectNode root = MAPPER.createObjectNode();
     root.put("format", FORMAT);
     root.put("version", Main.VERSION);
     root.put("oldFile", oldFile);
     root.put("newFile", newFile);
     root.setAll((ObjectNode) MAPPER.valueToTree(report));
-    return MAPPER.writeValueAsBytes(root);
+    return root;
+  }
+
+  static byte[] bytes(Report report, String oldFile, String newFile)
+      throws JsonProcessingException {
+    return MAPPER.writeValueAsBytes(tree(report, oldFile, newFile));
   }
 }

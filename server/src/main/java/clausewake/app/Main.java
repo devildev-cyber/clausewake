@@ -162,8 +162,45 @@ public final class Main {
     return 0;
   }
 
+  /** Returns -1, because the program keeps running until it is stopped. */
   private static int serve(List<String> args, PrintStream out)
       throws IOException, UnreadableContract {
-    throw new Wrong("The viewer is not part of this build.");
+    String port = option(args, "--port");
+    files(args, 0, 2);
+    var viewer = new Viewer(port == null ? 0 : portNumber(port));
+    boolean ready = false;
+    try {
+      if (args.size() == 2) viewer.show(Path.of(args.get(0)), Path.of(args.get(1)));
+      viewer.start();
+      ready = true;
+    } finally {
+      if (!ready) viewer.close();
+    }
+    Runtime.getRuntime()
+        .addShutdownHook(
+            new Thread(
+                () -> {
+                  try {
+                    viewer.close();
+                  } catch (IOException e) {
+                    System.err.println("Temporary files could not be deleted: " + e.getMessage());
+                  }
+                }));
+    out.println("Open this address in a browser on this computer:");
+    out.println();
+    out.println("  " + viewer.address());
+    out.println();
+    out.println("Files stay on this computer. Press Ctrl+C to stop.");
+    return -1;
+  }
+
+  private static int portNumber(String text) {
+    try {
+      int port = Integer.parseInt(text);
+      if (port >= 0 && port <= 65535) return port;
+    } catch (NumberFormatException e) {
+      // Reported below.
+    }
+    throw new Wrong("\"" + text + "\" is not a port number.");
   }
 }
