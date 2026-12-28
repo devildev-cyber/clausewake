@@ -29,6 +29,7 @@ tools="$root/.tools"
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tools"
+export XDG_CACHE_HOME="$tools/cache" # for pip and uv
 
 # fetch NAME URL SHA_COMMAND CHECKSUM: download, verify and unpack into .tools/NAME.
 fetch() {
