@@ -41,18 +41,16 @@ public final class TextReport {
     if (report.findings().isEmpty()) line("No differences in the wording and no changed effects.");
     else {
       line(
-          "%d findings: %d certain, %d to check. %d other clauses affected through definitions: %d certain, "
-              + "%d to check.",
-          report.findings().size(),
+          "%s: %d certain, %d to check. %s affected through definitions: %d certain, %d to check.",
+          count(report.findings().size(), "finding"),
           s.certainFindings(),
           s.findingsToCheck(),
-          s.certainEffects() + s.effectsToCheck(),
+          count(s.certainEffects() + s.effectsToCheck(), "other clause"),
           s.certainEffects(),
           s.effectsToCheck());
     }
     line(
-        "%d clauses and headings are unchanged. %d of them have a new number. %d references were updated "
-            + "correctly.",
+        "Unchanged clauses and headings: %d, %d of them with a new number. Correctly updated references: %d.",
         s.unchanged(), s.renumbered(), s.referencesUpdated());
     for (Finding f : report.findings()) finding(f);
 
@@ -76,15 +74,21 @@ public final class TextReport {
                 Collectors.groupingBy(
                     a -> a.reason(), java.util.TreeMap::new, Collectors.toList()));
     reasons.forEach(
-        (reason, texts) ->
-            line(
-                "  Not compared, because it is %s: %s",
-                reason,
-                texts.stream()
-                    .map(t -> '"' + t.text().replaceAll("\\d+", "#") + '"')
-                    .distinct()
-                    .limit(5)
-                    .collect(Collectors.joining(", "))));
+        (reason, texts) -> {
+          line("  Not compared, because it is %s:", reason);
+          // Page numbers would make every footer different.
+          texts.stream()
+              .collect(
+                  Collectors.groupingBy(
+                      t -> t.text().replaceAll("\\d+", "#"),
+                      java.util.LinkedHashMap::new,
+                      Collectors.counting()))
+              .forEach((text, times) -> line("    \"%s\" %s", text, count(times, "time")));
+        });
+  }
+
+  private static String count(long n, String name) {
+    return n + " " + name + (n == 1 ? "" : "s");
   }
 
   private void finding(Finding f) {

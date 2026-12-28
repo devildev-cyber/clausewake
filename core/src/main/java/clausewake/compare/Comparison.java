@@ -48,6 +48,7 @@ public final class Comparison {
     final Map<String, Integer> byNumber = new HashMap<>();
     final List<Map<Integer, Reference>> references = new ArrayList<>();
     final Map<String, Definition> definitions = new LinkedHashMap<>();
+    final Set<String> definedAgain = new TreeSet<>();
 
     Side(Contract contract) {
       units = contract.units();
@@ -57,7 +58,9 @@ public final class Comparison {
         for (Reference r : Reference.find(u)) found.put(r.word(), r);
         references.add(found);
       }
-      for (Definition d : Definition.find(units)) definitions.putIfAbsent(d.term(), d);
+      for (Definition d : Definition.find(units)) {
+        if (definitions.putIfAbsent(d.term(), d) != null) definedAgain.add(d.term());
+      }
     }
 
     Place place(int unit, List<Word> words) {
@@ -105,6 +108,8 @@ public final class Comparison {
     checkReferences();
     traceDefinitions();
     reportCircles();
+    reportDefinedAgain("old", old);
+    reportDefinedAgain("new", now);
     return report();
   }
 
@@ -274,7 +279,14 @@ public final class Comparison {
   private void checkReference(int i, Reference x, int j, Reference y) {
     Integer before = old.byNumber.get(x.number());
     Integer after = now.byNumber.get(y.number());
-    if (before == null && after == null) return;
+    if (before == null && after == null) {
+      notices.add(
+          now.units.get(j).label()
+              + " refers to clause "
+              + y.number()
+              + ", but neither version has such a clause.");
+      return;
+    }
     int expected = before == null ? -1 : matching.toNew[before];
     if (after != null && after == expected) {
       if (!x.number().equals(y.number())) referencesUpdated++;
@@ -533,6 +545,17 @@ public final class Comparison {
       if (circle.size() < 2) continue;
       notices.add(
           "These definitions depend on each other in a circle: " + String.join(", ", circle) + ".");
+    }
+  }
+
+  private void reportDefinedAgain(String version, Side side) {
+    for (String term : side.definedAgain) {
+      notices.add(
+          "\""
+              + term
+              + "\" is defined more than once in the "
+              + version
+              + " version. Only the first definition was followed.");
     }
   }
 

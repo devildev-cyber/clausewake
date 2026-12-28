@@ -183,6 +183,23 @@ class ComparisonTest {
   }
 
   @Test
+  void whatCannotBeFollowedIsSaid() {
+    String[] both = {
+      "1.1 \"Fees\" means the amounts listed in Schedule A.",
+      "1.2 \"Fees\" means the amounts agreed by email.",
+      "1.3 The Client pays the Fees as described in clause 9.9."
+    };
+    Report report = compare(both, both);
+    assertEquals(List.of(), report.findings());
+    assertEquals(
+        List.of(
+            "1.3 refers to clause 9.9, but neither version has such a clause.",
+            "\"Fees\" is defined more than once in the old version. Only the first definition was followed.",
+            "\"Fees\" is defined more than once in the new version. Only the first definition was followed."),
+        report.notices());
+  }
+
+  @Test
   void circlesAreFollowedOnceAndReported() {
     String[] old = {
       "1.1 \"Alpha\" means a thing used with Beta.",
