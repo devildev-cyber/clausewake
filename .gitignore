@@ -6,3 +6,4 @@ experiments/*.pdf
 .tools/
 __pycache__/
 .ruff_cache/
+web/test-results/
