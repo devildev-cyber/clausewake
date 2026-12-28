@@ -4,3 +4,5 @@ dist/
 experiments/lib/
 experiments/*.pdf
 .tools/
+__pycache__/
+.ruff_cache/
