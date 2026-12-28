@@ -1,0 +1,78 @@
+{
+ "edits": [
+  "definition of Fees",
+  "value in end.breach",
+  "other words in own.show",
+  "removed work.report"
+ ],
+ "findings": [
+  [
+   "added",
+   "",
+   "5.1",
+   ""
+  ],
+  [
+   "reference",
+   "4.2",
+   "4.2",
+   "5.1"
+  ],
+  [
+   "removed",
+   "2.4",
+   "",
+   ""
+  ],
+  [
+   "reworded",
+   "1.4",
+   "1.4",
+   ""
+  ],
+  [
+   "reworded",
+   "4.3",
+   "4.3",
+   ""
+  ],
+  [
+   "reworded",
+   "7.3",
+   "7.3",
+   ""
+  ]
+ ],
+ "effects": [
+  [
+   "Fees",
+   "1.5",
+   "direct"
+  ],
+  [
+   "Fees",
+   "1.6",
+   "direct"
+  ],
+  [
+   "Fees",
+   "3.1",
+   "direct"
+  ],
+  [
+   "Fees",
+   "3.2",
+   "indirect"
+  ],
+  [
+   "Fees",
+   "7.1",
+   "direct"
+  ],
+  [
+   "Fees",
+   "9.1",
+   "indirect"
+  ]
+ ]
+}
