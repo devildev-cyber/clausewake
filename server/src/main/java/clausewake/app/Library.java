@@ -52,6 +52,10 @@ final class Library implements AutoCloseable {
   private final Semaphore drawing = new Semaphore(2);
   private Path folder;
 
+  static {
+    ImageIO.setUseCache(false); // Drawn pages stay in memory instead of passing through a file.
+  }
+
   /** Add a file that belongs to the user. It is read, never changed. */
   Item open(Path file) throws IOException, UnreadableContract {
     return add(file, String.valueOf(file.getFileName()), false);
