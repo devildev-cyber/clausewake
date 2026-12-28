@@ -2,6 +2,8 @@
 
 ## Baseline: a small product that works
 
+**Done in version 0.1.0.** The README lists its results and its limits.
+
 **B0.** Read single-column PDFs into clauses. Generator for simple made-up contracts with known edits.
 **B1.** Match clauses. Find edits, changed definitions and references that now point elsewhere.
 **B2.** Ranked report on the command line and as JSON, with page and position for every finding.
@@ -10,12 +12,14 @@
 
 ## Milestones
 
+None of these has been started.
+
 **M1. Real layouts.** (a) Columns, footnotes and text that crosses pages. (b) Tables, compared cell by cell.
 (c) All numbering styles, schedules and unnumbered headings.
 *Hard part:* deciding the reading order when the file does not say.
 
-**M2. Matching under heavy editing.** (a) Split and merged clauses. (b) Clauses both moved and reworded. (c) A
-benchmark with missed and false findings.
+**M2. Matching under heavy editing.** (a) Split and merged clauses. (b) Clauses both moved and reworded. (c) Clauses
+rewritten with entirely different words, which the baseline shows as a removed and a new one.
 *Hard part:* choosing the best match for the whole document, not clause by clause.
 
 **M3. Definitions.** (a) Scope, and terms defined inside sentences. (b) Plurals, short forms, unused and undefined
